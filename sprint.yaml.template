@@ -1,0 +1,45 @@
+# Sprint Definition
+# Copy to sprint.yaml and fill in your tasks before starting work.
+# PLANNING POLICY: Each task must reference its research document.
+# Tasks without research_doc cannot be started (enforced by plan-gate.sh).
+
+sprint:
+  name: "Sprint N — [description]"
+  created: "YYYY-MM-DD"
+  branch: "feature/[branch-name]"
+  research_complete: false  # Set to true after Gate 1 (research phase)
+  architecture_complete: false  # Set to true after Gate 2 (architecture phase)
+
+tasks:
+  - id: 1
+    name: "[Task name — imperative verb]"
+    description: "[What this task accomplishes]"
+    research_doc: "docs/research/[feature].md"  # REQUIRED — evidence for this task
+    architecture_doc: "docs/plans/[feature].md"  # REQUIRED — design for this task
+    files:
+      - "path/to/file1.py"
+      - "path/to/file2.ts"
+    verify:
+      - "command that proves task 1 works"
+    status: pending  # pending | in_progress | done
+    depends_on: []
+
+  - id: 2
+    name: "[Next task]"
+    description: "[What this task accomplishes]"
+    research_doc: "docs/research/[feature].md"
+    architecture_doc: "docs/plans/[feature].md"
+    files:
+      - "path/to/file3.py"
+    verify:
+      - "command that proves task 2 works"
+    status: pending
+    depends_on: [1]
+
+# Rules:
+# - Only ONE task may be in_progress at a time
+# - Files not listed in a task's files list cannot be modified during that task
+# - verify commands must pass before marking a task as done
+# - Adding new tasks requires /change-request
+# - research_doc must exist and contain evidence before task can start
+# - architecture_doc must exist and reference research before task can start

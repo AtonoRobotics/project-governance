@@ -1,0 +1,11 @@
+# Project-specific (add your ignores)
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+dist/
+build/
+
+# State files are tracked (they're the project memory)
+# Do NOT ignore state/ or sprint.yaml

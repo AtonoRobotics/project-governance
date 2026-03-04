@@ -1,0 +1,88 @@
+{
+  "_comment": "Bulletproof governance — mechanical policy enforcement via hooks",
+  "_policies": [
+    "docs/policies/ARCHITECTURE_POLICY.md",
+    "docs/policies/PLANNING_POLICY.md"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/block-stubs.sh"
+          },
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/protect-files.sh"
+          },
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/scope-guard.sh"
+          },
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/plan-gate.sh"
+          },
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/research-gate.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(cat | jq -r '.tool_input.file_path // empty'); if [ -n \"$FILE\" ] && echo \"$FILE\" | grep -qE '\\.py$'; then python3 -c \"import ast; ast.parse(open('$FILE').read())\" 2>&1 || (echo 'Python syntax error in '$FILE >&2; exit 2); fi; exit 0"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/verify-on-stop.sh"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '=== GOVERNANCE ACTIVE ===' && echo 'Policies: ARCHITECTURE_POLICY.md + PLANNING_POLICY.md' && echo '=== SPRINT ===' && ([ -f sprint.yaml ] && grep -E 'status:|name:' sprint.yaml || echo 'No sprint.yaml — planning phase') && echo '=== PLANNING CHECK ===' && ([ -d docs/research ] && echo \"Research docs: $(ls docs/research/*.md 2>/dev/null | wc -l)\" || echo 'No research docs yet') && echo '=== RECENT ===' && git log --oneline -5 2>/dev/null || true"
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'POST-COMPACTION REMINDER: Read sprint.yaml for scope. Zero stubs enforced. Research before architecture, architecture before code. New requests → /change-request. Verify before claiming done.'"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "notify-send 'Claude Code' 'Needs attention' 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}
